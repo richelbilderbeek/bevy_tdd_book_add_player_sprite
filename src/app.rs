@@ -15,12 +15,10 @@ pub fn create_app(initial_player_position: Vec2, initial_player_size: Vec2) -> A
 
 fn add_player(mut commands: Commands, initial_player_position: Vec2, initial_player_size: Vec2) {
     commands.spawn((
-        Sprite {
-            transform: Transform {
-                translation: Vec2::extend(initial_player_position, 0.0),
-                scale: Vec2::extend(initial_player_size, 1.0),
-                ..default()
-            },
+        Sprite::default(),
+        Transform {
+            translation: Vec2::extend(initial_player_position, 0.0),
+            scale: Vec2::extend(initial_player_size, 1.0),
             ..default()
         },
         Player,
@@ -39,7 +37,7 @@ fn get_player_position(app: &mut App) -> Vec2 {
     // else this assert goes off.
     assert_eq!(count_n_players(app), 1);
     let mut query = app.world_mut().query::<(&Transform, &Player)>();
-    let (transform, _) = query.single(app.world());
+    let (transform, _) = query.single(app.world()).unwrap();
     assert_eq!(transform.translation.z, 0.0); // 2D
     transform.translation.xy()
 }
@@ -47,7 +45,7 @@ fn get_player_position(app: &mut App) -> Vec2 {
 #[cfg(test)]
 fn get_player_size(app: &mut App) -> Vec2 {
     let mut query = app.world_mut().query::<(&Transform, &Player)>();
-    let (transform, _) = query.single(app.world());
+    let (transform, _) = query.single(app.world()).unwrap();
     assert_eq!(transform.scale.z, 1.0); // 2D
     transform.scale.xy()
 }
@@ -60,7 +58,7 @@ mod tests {
     fn test_can_create_app() {
         let initial_player_position = Vec2::new(0.0, 0.0);
         let initial_player_size = Vec2::new(64.0, 32.0);
-        create_app(initial_player_position, initial_player_size);
+        let _app = create_app(initial_player_position, initial_player_size);
     }
 
     #[test]
